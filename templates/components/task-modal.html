@@ -1,0 +1,102 @@
+<!-- Task Detail Modal Component -->
+<div class="modal-overlay" id="task-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>任务详情</h3>
+      <button class="modal-close" id="modal-close">&times;</button>
+    </div>
+    <div class="modal-body" id="modal-body">
+      <!-- Task details will be populated here -->
+    </div>
+    <div class="modal-footer">
+      <button class="quick-status-btn" data-status="pending">待处理</button>
+      <button class="quick-status-btn" data-status="in_progress">进行中</button>
+      <button class="quick-status-btn" data-status="completed">已完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- Progress Slider Modal (hidden by default) -->
+<div class="modal-overlay" id="progress-modal">
+  <div class="modal" style="width: 400px;">
+    <div class="modal-header">
+      <h3>更新进度</h3>
+      <button class="modal-close" id="progress-modal-close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="progress-slider-container">
+        <input type="range" id="progress-slider" min="0" max="100" step="5" value="0">
+        <div class="progress-slider-display">
+          <span id="progress-slider-value">0</span>%
+        </div>
+      </div>
+      <div class="progress-preview">
+        <div class="progress-bar">
+          <div class="progress-bar-fill" id="progress-preview-fill" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="progress-cancel">取消</button>
+      <button class="btn btn-primary" id="progress-save">保存</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.progress-slider-container {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+#progress-slider {
+  flex: 1;
+  height: 8px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: #e0e0e0;
+  border-radius: 4px;
+  outline: none;
+}
+
+#progress-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  background: #1a73e8;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+#progress-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  background: #1a73e8;
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+
+.progress-slider-display {
+  min-width: 50px;
+  text-align: right;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a73e8;
+}
+
+.progress-preview {
+  margin-top: 10px;
+}
+
+.progress-preview .progress-bar {
+  height: 12px;
+}
+
+.progress-preview .progress-bar-fill {
+  background: linear-gradient(90deg, #1a73e8, #34a853);
+}
+</style>

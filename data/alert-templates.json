@@ -1,0 +1,5 @@
+{
+  "default": "[{department}] {taskTitle} 已逾期 {overdueDays} 天，截止日期 {deadline}。",
+  "urgent": "【紧急】{department} 的任务「{taskTitle}」已逾期 {overdueDays} 天，请尽快处理！截止日期：{deadline}",
+  "summary": "科室 {department} 共有 {overdueCount} 项任务逾期，请关注。"
+}

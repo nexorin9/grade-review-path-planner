@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>等级评审甘特图</title>
+  <link rel="stylesheet" href="styles/gantt.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f5f7fa;
+      color: #333;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+      color: white;
+      padding: 20px 30px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .toolbar {
+      background: white;
+      padding: 15px 30px;
+      border-bottom: 1px solid #e0e4e8;
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-group label {
+      font-size: 13px;
+      color: #5f6368;
+      font-weight: 500;
+    }
+
+    .filter-group select {
+      padding: 6px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 13px;
+      background: white;
+      cursor: pointer;
+      min-width: 120px;
+    }
+
+    .filter-group select:focus {
+      outline: none;
+      border-color: #1a73e8;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: #1a73e8;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #1557b0;
+    }
+
+    .btn-secondary {
+      background: #f5f5f5;
+      color: #5f6368;
+      border: 1px solid #ddd;
+    }
+
+    .btn-secondary:hover {
+      background: #e8e8e8;
+    }
+
+    .stats-bar {
+      background: white;
+      padding: 12px 30px;
+      display: flex;
+      gap: 30px;
+      border-bottom: 1px solid #e0e4e8;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .stat-dot.pending { background: #9e9e9e; }
+    .stat-dot.in_progress { background: #1a73e8; }
+    .stat-dot.completed { background: #34a853; }
+    .stat-dot.overdue { background: #ea4335; }
+
+    .stat-label {
+      font-size: 13px;
+      color: #5f6368;
+    }
+
+    .stat-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: #202124;
+    }
+
+    .gantt-container {
+      padding: 20px 30px;
+      background: white;
+      margin: 20px 30px;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+      min-height: 500px;
+    }
+
+    #gantt-chart {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 60px;
+      color: #5f6368;
+    }
+
+    .loading::after {
+      content: '加载中...';
+    }
+
+    .error-message {
+      text-align: center;
+      padding: 60px;
+      color: #ea4335;
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: white;
+      border-radius: 8px;
+      width: 500px;
+      max-width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    }
+
+    .modal-header {
+      padding: 20px;
+      border-bottom: 1px solid #e0e4e8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h3 {
+      font-size: 18px;
+      font-weight: 500;
+      color: #202124;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 20px;
+      color: #5f6368;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: #f5f5f5;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .detail-row {
+      display: flex;
+      padding: 10px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-label {
+      width: 100px;
+      color: #5f6368;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .detail-value {
+      flex: 1;
+      font-size: 14px;
+      color: #202124;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .status-badge.pending {
+      background: #f5f5f5;
+      color: #616161;
+    }
+
+    .status-badge.in_progress {
+      background: #e3f2fd;
+      color: #1565c0;
+    }
+
+    .status-badge.completed {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .status-badge.overdue {
+      background: #ffebee;
+      color: #c62828;
+    }
+
+    .progress-bar-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: #1a73e8;
+      border-radius: 4px;
+      transition: width 0.3s;
+    }
+
+    .progress-value {
+      font-size: 13px;
+      color: #5f6368;
+      min-width: 40px;
+    }
+
+    .modal-footer {
+      padding: 15px 20px;
+      border-top: 1px solid #e0e4e8;
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .quick-status-btn {
+      padding: 6px 12px;
+      border: 1px solid #ddd;
+      background: white;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .quick-status-btn:hover {
+      background: #f5f5f5;
+    }
+
+    .quick-status-btn.active {
+      background: #1a73e8;
+      color: white;
+      border-color: #1a73e8;
+    }
+
+    .no-data {
+      text-align: center;
+      padding: 80px 40px;
+      color: #9e9e9e;
+    }
+
+    .btn-danger {
+      background: #ea4335;
+      color: white;
+      border: 1px solid #ea4335;
+    }
+
+    .btn-danger:hover {
+      background: #c62828;
+    }
+
+    .batch-toolbar {
+      border: 2px solid #ff9800;
+    }
+
+    .task-selected {
+      outline: 3px solid #1a73e8;
+      outline-offset: -3px;
+    }
+
+    .no-data-icon {
+      font-size: 48px;
+      margin-bottom: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>等级评审任务甘特图</h1>
+    <p>各科室任务进度与时间节点可视化</p>
+  </div>
+
+  <div class="toolbar">
+    <div class="filter-group">
+      <label>科室筛选：</label>
+      <select id="filter-department">
+        <option value="">全部科室</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>状态筛选：</label>
+      <select id="filter-status">
+        <option value="">全部状态</option>
+        <option value="pending">待处理</option>
+        <option value="in_progress">进行中</option>
+        <option value="completed">已完成</option>
+        <option value="overdue">已逾期</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>类别筛选：</label>
+      <select id="filter-category">
+        <option value="">全部类别</option>
+      </select>
+    </div>
+
+    <button class="btn btn-secondary" id="btn-day">日</button>
+    <button class="btn btn-secondary" id="btn-week">周</button>
+    <button class="btn btn-secondary" id="btn-month">月</button>
+    <button class="btn btn-secondary" id="btn-zoom-in">放大</button>
+    <button class="btn btn-secondary" id="btn-zoom-out">缩小</button>
+    <button class="btn btn-secondary" id="btn-scroll-today">回到今天</button>
+    <button class="btn btn-secondary" id="btn-clear-filters">清除筛选</button>
+    <button class="btn btn-secondary" id="btn-refresh">刷新</button>
+    <button class="btn btn-secondary" id="btn-language" style="margin-left: 10px;">EN</button>
+    <button class="btn btn-primary" id="btn-batch-mode" style="margin-left: 10px;">批量操作</button>
+  </div>
+
+  <div class="toolbar batch-toolbar" id="batch-toolbar" style="display: none; padding: 10px 30px; background: #fff3e0;">
+    <div class="filter-group" style="flex: 1;">
+      <span style="color: #e65100; font-weight: 500;">已选择 <span id="selected-count">0</span> 个任务</span>
+    </div>
+    <button class="btn btn-secondary" id="btn-batch-update-status">批量更新状态</button>
+    <button class="btn btn-secondary" id="btn-batch-assign">批量指派</button>
+    <button class="btn btn-secondary" id="btn-batch-update-deadline">批量更新截止日期</button>
+    <button class="btn btn-danger" id="btn-batch-delete" style="background: #ea4335; color: white;">批量删除</button>
+    <button class="btn btn-secondary" id="btn-cancel-batch">取消</button>
+  </div>
+
+  <div class="toolbar" style="padding: 10px 30px; background: #f8f9fa;">
+    <div class="filter-group" style="flex: 1;">
+      <label>搜索任务：</label>
+      <input type="text" id="search-input" placeholder="输入任务名称、条文编号或负责人..." style="padding: 6px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; min-width: 280px;">
+      <button class="btn btn-primary" id="btn-search" style="padding: 6px 16px;">搜索</button>
+      <button class="btn btn-secondary" id="btn-highlight" style="padding: 6px 12px;" title="高亮显示搜索结果">高亮</button>
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-item">
+      <span class="stat-dot pending"></span>
+      <span class="stat-label">待处理</span>
+      <span class="stat-value" id="stat-pending">0</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-dot in_progress"></span>
+      <span class="stat-label">进行中</span>
+      <span class="stat-value" id="stat-in-progress">0</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-dot completed"></span>
+      <span class="stat-label">已完成</span>
+      <span class="stat-value" id="stat-completed">0</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-dot overdue"></span>
+      <span class="stat-label">已逾期</span>
+      <span class="stat-value" id="stat-overdue">0</span>
+    </div>
+  </div>
+
+  <div class="gantt-container">
+    <div id="gantt-chart">
+      <div class="loading"></div>
+    </div>
+  </div>
+
+  <!-- Progress Slider Modal (hidden by default) -->
+  <div class="modal-overlay" id="progress-modal">
+    <div class="modal" style="width: 400px;">
+      <div class="modal-header">
+        <h3>更新进度</h3>
+        <button class="modal-close" id="progress-modal-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="progress-task-id">
+        <div class="progress-slider-container">
+          <input type="range" id="progress-slider" min="0" max="100" step="5" value="0">
+          <div class="progress-slider-display">
+            <span id="progress-slider-value">0</span>%
+          </div>
+        </div>
+        <div class="progress-preview">
+          <div class="progress-bar">
+            <div class="progress-bar-fill" id="progress-preview-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="progress-cancel">取消</button>
+        <button class="btn btn-primary" id="progress-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <style>
+  .progress-slider-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+
+  #progress-slider {
+    flex: 1;
+    height: 8px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: #e0e0e0;
+    border-radius: 4px;
+    outline: none;
+  }
+
+  #progress-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    background: #1a73e8;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  #progress-slider::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    background: #1a73e8;
+    border-radius: 50%;
+    cursor: pointer;
+    border: none;
+  }
+
+  .progress-slider-display {
+    min-width: 50px;
+    text-align: right;
+    font-size: 16px;
+    font-weight: 600;
+    color: #1a73e8;
+  }
+
+  .progress-preview {
+    margin-top: 10px;
+  }
+
+  .progress-preview .progress-bar {
+    height: 12px;
+  }
+
+  .progress-preview .progress-bar-fill {
+    background: linear-gradient(90deg, #1a73e8, #34a853);
+  }
+  </style>
+</head>
+<body>
+  <script type="module">
+    // Gantt library from node_modules
+    import { SVGGantt } from '../node_modules/gantt/es/index.js';
+
+    // Global state
+    let ganttInstance = null;
+    let allData = [];
+    let currentFilters = {
+      department: '',
+      status: '',
+      category: ''
+    };
+    let currentTaskId = null;
+    let currentViewMode = 'week';
+    let zoomLevel = 1; // 1 = normal, >1 = zoomed in, <1 = zoomed out
+
+    // Status display mapping
+    const statusMap = {
+      'pending': '待处理',
+      'in_progress': '进行中',
+      'completed': '已完成',
+      'overdue': '已逾期'
+    };
+
+    // Status class mapping
+    const statusClassMap = {
+      'pending': 'pending',
+      'in_progress': 'in_progress',
+      'completed': 'completed',
+      'overdue': 'overdue'
+    };
+
+    /**
+     * Fetch gantt data from API
+     */
+    async function fetchGanttData() {
+      try {
+        const response = await fetch('/api/gantt/rows');
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const data = await response.json();
+        return data;
+      } catch (error) {
+        console.error('Failed to fetch gantt data:', error);
+        throw error;
+      }
+    }
+
+    /**
+     * Initialize gantt chart
+     */
+    function initGantt(data) {
+      const chartElement = document.getElementById('gantt-chart');
+
+      if (!data || !data.rows || data.rows.length === 0) {
+        chartElement.innerHTML = `
+          <div class="no-data">
+            <div class="no-data-icon">📋</div>
+            <p>暂无任务数据</p>
+          </div>
+        `;
+        return;
+      }
+
+      // Convert GanttRow format to gantt library format
+      const ganttData = data.rows.map(row => ({
+        id: row.id,
+        text: row.text,
+        start: new Date(row.start_date),
+        end: new Date(row.end_date),
+        percent: row.progress / 100,
+        parent: row.parent || 0,
+        status: row.status,
+        department: row.department,
+        category: row.category
+      }));
+
+      // Destroy existing instance
+      if (ganttInstance) {
+        ganttInstance = null;
+      }
+
+      // Create new gantt instance
+      ganttInstance = new SVGGantt(chartElement, ganttData, {
+        viewMode: 'week',
+        onClick: handleTaskClick,
+        rowHeight: 40,
+        barHeight: 20,
+        styleOptions: {
+          bgColor: '#ffffff',
+          lineColor: '#e0e0e0',
+          redLineColor: '#ea4335',
+          groupBack: '#1a73e8',
+          groupFront: '#0d47a1',
+          taskBack: '#34a853',
+          taskFront: '#2e7d32',
+          milestone: '#faad14',
+          warning: '#faad14',
+          danger: '#ea4335',
+          link: '#ffa011',
+          textColor: '#333333',
+          lightTextColor: '#9e9e9e'
+        }
+      });
+
+      ganttInstance.render();
+
+      // Observe rendered elements to add task-id attributes
+      observeTaskBars(chartElement);
+    }
+
+    /**
+     * Observe gantt chart for rendered task bars and add data-task-id for selection
+     */
+    function observeTaskBars(chartElement) {
+      const observer = new MutationObserver((mutations) => {
+        for (const mutation of mutations) {
+          for (const node of mutation.addedNodes) {
+            if (node.nodeType === Node.ELEMENT_NODE) {
+              const el = node as Element;
+              // Add click handler to task bars for batch selection
+              if (el.classList && (
+                el.classList.contains('gantt-task') ||
+                el.classList.contains('task-bar') ||
+                el.tagName === 'rect'
+              )) {
+                // Try to extract task ID from the element
+                const taskId = extractTaskIdFromElement(el);
+                if (taskId) {
+                  el.setAttribute('data-task-id', taskId);
+                  el.addEventListener('click', (e) => {
+                    if (batchMode) {
+                      e.stopPropagation();
+                      toggleTaskSelection(taskId);
+                    }
+                  });
+                }
+              }
+              // Recursively observe children
+              const children = el.querySelectorAll ? el.querySelectorAll('*') : [];
+              children.forEach(child => {
+                if (child.classList && (
+                  child.classList.contains('gantt-task') ||
+                  child.classList.contains('task-bar') ||
+                  child.tagName === 'rect'
+                )) {
+                  const taskId = extractTaskIdFromElement(child as Element);
+                  if (taskId) {
+                    (child as Element).setAttribute('data-task-id', taskId);
+                    (child as Element).addEventListener('click', (e) => {
+                      if (batchMode) {
+                        e.stopPropagation();
+                        toggleTaskSelection(taskId);
+                      }
+                    });
+                  }
+                }
+              });
+            }
+          }
+        }
+      });
+
+      observer.observe(chartElement, { childList: true, subtree: true });
+    }
+
+    /**
+     * Try to extract task ID from gantt chart element
+     */
+    function extractTaskIdFromElement(el: Element): string | null {
+      // Try various ways to find task ID
+      const ganttData = allData;
+
+      // Check if element is inside a task row by looking at surrounding structure
+      const parent = el.closest('[data-task-id]');
+      if (parent) {
+        return parent.getAttribute('data-task-id');
+      }
+
+      // Try title or text content
+      const text = el.textContent?.trim() || '';
+      const task = ganttData.find(t =>
+        t.text === text ||
+        t.id === text ||
+        el.id?.includes(t.id) ||
+        el.getAttribute('id')?.includes(t.id)
+      );
+      if (task) return task.id;
+
+      return null;
+    }
+
+    /**
+     * Render gantt chart with current data
+     */
+    function renderGantt(tasks) {
+      if (!tasks || tasks.length === 0) {
+        const chartElement = document.getElementById('gantt-chart');
+        chartElement.innerHTML = `
+          <div class="no-data">
+            <div class="no-data-icon">🔍</div>
+            <p>没有符合筛选条件的任务</p>
+          </div>
+        `;
+        return;
+      }
+
+      const ganttData = tasks.map(task => ({
+        id: task.id,
+        text: task.text,
+        start: task.start,
+        end: task.end,
+        percent: task.percent,
+        parent: task.parent || 0,
+        status: task.status,
+        department: task.department,
+        category: task.category
+      }));
+
+      if (ganttInstance) {
+        ganttInstance.setData(ganttData);
+        ganttInstance.render();
+      } else {
+        initGantt({ rows: tasks });
+      }
+    }
+
+    /**
+     * Filter tasks by department
+     */
+    function filterByDepartment(deptId) {
+      currentFilters.department = deptId;
+      applyFilters();
+    }
+
+    /**
+     * Filter tasks by status
+     */
+    function filterByStatus(status) {
+      currentFilters.status = status;
+      applyFilters();
+    }
+
+    /**
+     * Filter tasks by category
+     */
+    function filterByCategory(cat) {
+      currentFilters.category = cat;
+      applyFilters();
+    }
+
+    /**
+     * Apply all current filters
+     */
+    function applyFilters() {
+      let filtered = [...allData];
+
+      if (currentFilters.department) {
+        filtered = filtered.filter(item =>
+          item.department === currentFilters.department
+        );
+      }
+
+      if (currentFilters.status) {
+        filtered = filtered.filter(item =>
+          item.status === currentFilters.status
+        );
+      }
+
+      if (currentFilters.category) {
+        filtered = filtered.filter(item =>
+          item.category === currentFilters.category
+        );
+      }
+
+      renderGantt(filtered);
+      updateStats(filtered);
+    }
+
+    /**
+     * Clear all filters
+     */
+    function clearFilters() {
+      currentFilters = {
+        department: '',
+        status: '',
+        category: ''
+      };
+
+      document.getElementById('filter-department').value = '';
+      document.getElementById('filter-status').value = '';
+      document.getElementById('filter-category').value = '';
+
+      renderGantt(allData);
+      updateStats(allData);
+    }
+
+    /**
+     * Update statistics display
+     */
+    function updateStats(data) {
+      const stats = {
+        pending: 0,
+        in_progress: 0,
+        completed: 0,
+        overdue: 0
+      };
+
+      for (const item of data) {
+        if (stats[item.status] !== undefined) {
+          stats[item.status]++;
+        }
+      }
+
+      document.getElementById('stat-pending').textContent = stats.pending;
+      document.getElementById('stat-in-progress').textContent = stats.in_progress;
+      document.getElementById('stat-completed').textContent = stats.completed;
+      document.getElementById('stat-overdue').textContent = stats.overdue;
+    }
+
+    /**
+     * Populate filter dropdowns
+     */
+    function populateFilters(data) {
+      // Collect unique departments and categories
+      const departments = new Set();
+      const categories = new Set();
+
+      for (const item of data) {
+        if (item.department) departments.add(item.department);
+        if (item.category) categories.add(item.category);
+      }
+
+      // Populate department dropdown
+      const deptSelect = document.getElementById('filter-department');
+      deptSelect.innerHTML = '<option value="">全部科室</option>';
+      Array.from(departments).sort().forEach(dept => {
+        const option = document.createElement('option');
+        option.value = dept;
+        option.textContent = dept;
+        deptSelect.appendChild(option);
+      });
+
+      // Populate category dropdown
+      const catSelect = document.getElementById('filter-category');
+      catSelect.innerHTML = '<option value="">全部类别</option>';
+      Array.from(categories).sort().forEach(cat => {
+        const option = document.createElement('option');
+        option.value = cat;
+        option.textContent = cat;
+        catSelect.appendChild(option);
+      });
+    }
+
+    /**
+     * Handle task click event
+     */
+    function handleTaskClick(item, event) {
+      if (!item || !item.id) return;
+
+      // If in batch mode, toggle selection instead of opening modal
+      if (batchMode) {
+        toggleTaskSelection(item.id);
+        return;
+      }
+
+      currentTaskId = item.id;
+      const task = allData.find(d => d.id === item.id);
+
+      if (!task) return;
+
+      showTaskModal(task);
+    }
+
+    /**
+     * Toggle task selection in batch mode
+     */
+    function toggleTaskSelection(taskId) {
+      if (selectedTasks.has(taskId)) {
+        selectedTasks.delete(taskId);
+      } else {
+        selectedTasks.add(taskId);
+      }
+      updateSelectedCount();
+      updateTaskVisuals();
+    }
+
+    /**
+     * Update selected count display
+     */
+    function updateSelectedCount() {
+      const countEl = document.getElementById('selected-count');
+      if (countEl) {
+        countEl.textContent = String(selectedTasks.size);
+      }
+    }
+
+    /**
+     * Update task visuals to show selection state
+     */
+    function updateTaskVisuals() {
+      if (!ganttInstance || !ganttInstance.dom) return;
+      const svg = ganttInstance.dom.querySelector('svg');
+      if (!svg) return;
+
+      // Find all task bars and update outline
+      const taskBars = svg.querySelectorAll('[data-task-id]');
+      taskBars.forEach(bar => {
+        const taskId = bar.getAttribute('data-task-id');
+        if (selectedTasks.has(taskId)) {
+          bar.classList.add('task-selected');
+        } else {
+          bar.classList.remove('task-selected');
+        }
+      });
+    }
+
+    /**
+     * Enter batch selection mode
+     */
+    function enterBatchMode() {
+      batchMode = true;
+      selectedTasks.clear();
+      document.getElementById('batch-toolbar').style.display = 'flex';
+      document.getElementById('btn-batch-mode').classList.remove('btn-secondary');
+      document.getElementById('btn-batch-mode').classList.add('btn-primary');
+      updateSelectedCount();
+    }
+
+    /**
+     * Exit batch selection mode
+     */
+    function exitBatchMode() {
+      batchMode = false;
+      selectedTasks.clear();
+      document.getElementById('batch-toolbar').style.display = 'none';
+      document.getElementById('btn-batch-mode').classList.remove('btn-primary');
+      document.getElementById('btn-batch-mode').classList.add('btn-secondary');
+      updateTaskVisuals();
+    }
+
+    /**
+     * Show task detail modal
+     */
+    function showTaskModal(task) {
+      const modalBody = document.getElementById('modal-body');
+      const statusText = statusMap[task.status] || task.status;
+      const statusClass = statusClassMap[task.status] || 'pending';
+      const progressValue = task.progress !== undefined ? task.progress : (task.percent * 100 || 0);
+
+      modalBody.innerHTML = `
+        <div class="detail-row">
+          <span class="detail-label">任务编号</span>
+          <span class="detail-value">${task.id}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">任务名称</span>
+          <span class="detail-value">${task.text}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">负责科室</span>
+          <span class="detail-value">${task.department || '未分配'}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">条文类别</span>
+          <span class="detail-value">${task.category || '未分类'}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">截止日期</span>
+          <span class="detail-value">${formatDate(task.end)}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">任务状态</span>
+          <span class="detail-value">
+            <span class="status-badge ${statusClass}">${statusText}</span>
+          </span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">完成进度</span>
+          <span class="detail-value">
+            <div class="progress-bar-container">
+              <div class="progress-bar">
+                <div class="progress-bar-fill" style="width: ${progressValue}%"></div>
+              </div>
+              <span class="progress-value">${progressValue}%</span>
+            </div>
+          </span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">开始日期</span>
+          <span class="detail-value">${formatDate(task.start)}</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">操作</span>
+          <span class="detail-value">
+            <button class="btn btn-secondary" id="update-progress-btn">更新进度</button>
+          </span>
+        </div>
+      `;
+
+      // Update quick status buttons
+      document.querySelectorAll('.quick-status-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.dataset.status === task.status) {
+          btn.classList.add('active');
+        }
+      });
+
+      // Add progress update button listener
+      document.getElementById('update-progress-btn').addEventListener('click', () => {
+        openProgressModal(task.id, progressValue);
+      });
+
+      document.getElementById('task-modal').classList.add('active');
+    }
+
+    /**
+     * Close task modal
+     */
+    function closeTaskModal() {
+      document.getElementById('task-modal').classList.remove('active');
+      currentTaskId = null;
+    }
+
+    /**
+     * Open progress update modal
+     */
+    function openProgressModal(taskId, currentProgress) {
+      document.getElementById('progress-task-id').value = taskId;
+      document.getElementById('progress-slider').value = currentProgress;
+      document.getElementById('progress-slider-value').textContent = currentProgress;
+      document.getElementById('progress-preview-fill').style.width = currentProgress + '%';
+      document.getElementById('progress-modal').classList.add('active');
+    }
+
+    /**
+     * Close progress modal
+     */
+    function closeProgressModal() {
+      document.getElementById('progress-modal').classList.remove('active');
+    }
+
+    /**
+     * Save progress update
+     */
+    async function saveProgressUpdate() {
+      const taskId = document.getElementById('progress-task-id').value;
+      const progress = parseInt(document.getElementById('progress-slider').value, 10);
+
+      try {
+        const response = await fetch(`/api/tasks/${taskId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ progress: progress })
+        });
+
+        if (response.ok) {
+          // Update local data
+          const taskIndex = allData.findIndex(d => d.id === taskId);
+          if (taskIndex !== -1) {
+            allData[taskIndex].percent = progress;
+            // Also update the percent used in gantt (0-1 range)
+            allData[taskIndex].progress = progress;
+          }
+
+          // Close modal
+          closeProgressModal();
+
+          // Refresh chart
+          applyFilters();
+
+          // Update task modal if still open
+          const task = allData.find(d => d.id === taskId);
+          if (task) {
+            showTaskModal(task);
+          }
+        }
+      } catch (error) {
+        console.error('Failed to update progress:', error);
+        alert('更新进度失败');
+      }
+    }
+
+    /**
+     * Format date to Chinese format
+     */
+    function formatDate(date) {
+      if (!date) return '-';
+      const d = new Date(date);
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    /**
+     * Initialize chart and load data
+     */
+    async function initChart() {
+      const chartElement = document.getElementById('gantt-chart');
+      chartElement.innerHTML = '<div class="loading"></div>';
+
+      try {
+        const data = await fetchGanttData();
+
+        // Store all data for filtering
+        allData = data.rows || [];
+
+        // Populate filter dropdowns
+        populateFilters(allData);
+
+        // Update stats
+        updateStats(allData);
+
+        // Initialize gantt chart
+        initGantt(data);
+      } catch (error) {
+        chartElement.innerHTML = `
+          <div class="error-message">
+            <p>加载数据失败，请检查服务器是否运行</p>
+            <button class="btn btn-primary" onclick="initChart()">重试</button>
+          </div>
+        `;
+      }
+    }
+
+    // Event listeners
+    document.getElementById('filter-department').addEventListener('change', (e) => {
+      filterByDepartment(e.target.value);
+    });
+
+    document.getElementById('filter-status').addEventListener('change', (e) => {
+      filterByStatus(e.target.value);
+    });
+
+    document.getElementById('filter-category').addEventListener('change', (e) => {
+      filterByCategory(e.target.value);
+    });
+
+    document.getElementById('clear-filters').addEventListener('click', clearFilters);
+
+    document.getElementById('refresh-data').addEventListener('click', initChart);
+
+    // View mode button listeners
+    document.getElementById('btn-day').addEventListener('click', () => setViewMode('day'));
+    document.getElementById('btn-week').addEventListener('click', () => setViewMode('week'));
+    document.getElementById('btn-month').addEventListener('click', () => setViewMode('month'));
+    document.getElementById('btn-zoom-in').addEventListener('click', zoomIn);
+    document.getElementById('btn-zoom-out').addEventListener('click', zoomOut);
+    document.getElementById('btn-scroll-today').addEventListener('click', scrollToToday);
+
+    document.getElementById('modal-close').addEventListener('click', closeTaskModal);
+
+    document.getElementById('task-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'task-modal') {
+        closeTaskModal();
+      }
+    });
+
+    // Quick status update buttons
+    document.querySelectorAll('.quick-status-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        if (!currentTaskId) return;
+
+        const newStatus = btn.dataset.status;
+        try {
+          const response = await fetch(`/api/tasks/${currentTaskId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus })
+          });
+
+          if (response.ok) {
+            // Update local data
+            const taskIndex = allData.findIndex(d => d.id === currentTaskId);
+            if (taskIndex !== -1) {
+              allData[taskIndex].status = newStatus;
+            }
+
+            // Update modal display
+            const task = allData.find(d => d.id === currentTaskId);
+            if (task) {
+              showTaskModal(task);
+            }
+
+            // Refresh chart
+            applyFilters();
+
+            // Update button states
+            document.querySelectorAll('.quick-status-btn').forEach(b => {
+              b.classList.remove('active');
+              if (b.dataset.status === newStatus) {
+                b.classList.add('active');
+              }
+            });
+          }
+        } catch (error) {
+          console.error('Failed to update task status:', error);
+          alert('更新状态失败');
+        }
+      });
+    });
+
+    // Progress modal event listeners
+    document.getElementById('progress-modal-close').addEventListener('click', closeProgressModal);
+    document.getElementById('progress-cancel').addEventListener('click', closeProgressModal);
+    document.getElementById('progress-save').addEventListener('click', saveProgressUpdate);
+    document.getElementById('progress-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'progress-modal') {
+        closeProgressModal();
+      }
+    });
+    document.getElementById('progress-slider').addEventListener('input', (e) => {
+      const value = e.target.value;
+      document.getElementById('progress-slider-value').textContent = value;
+      document.getElementById('progress-preview-fill').style.width = value + '%';
+    });
+
+    // Initialize on page load
+    initChart();
+
+    // View mode switching
+    function setViewMode(mode) {
+      currentViewMode = mode;
+      updateViewModeButtons();
+      if (ganttInstance) {
+        ganttInstance.setOptions({ viewMode: mode });
+      }
+    }
+
+    function updateViewModeButtons() {
+      document.querySelectorAll('[id^="btn-"]').forEach(btn => {
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-secondary');
+      });
+      const modeBtn = document.getElementById('btn-' + currentViewMode);
+      if (modeBtn) {
+        modeBtn.classList.remove('btn-secondary');
+        modeBtn.classList.add('btn-primary');
+      }
+    }
+
+    // Zoom functions
+    function zoomIn() {
+      if (ganttInstance) {
+        const currentRowHeight = ganttInstance.options?.rowHeight || 40;
+        const currentBarHeight = ganttInstance.options?.barHeight || 20;
+        ganttInstance.setOptions({
+          rowHeight: Math.min(currentRowHeight * 1.2, 80),
+          barHeight: Math.min(currentBarHeight * 1.2, 40)
+        });
+      }
+    }
+
+    function zoomOut() {
+      if (ganttInstance) {
+        const currentRowHeight = ganttInstance.options?.rowHeight || 40;
+        const currentBarHeight = ganttInstance.options?.barHeight || 20;
+        ganttInstance.setOptions({
+          rowHeight: Math.max(currentRowHeight / 1.2, 20),
+          barHeight: Math.max(currentBarHeight / 1.2, 10)
+        });
+      }
+    }
+
+    // Scroll to today
+    function scrollToToday() {
+      if (ganttInstance && ganttInstance.dom) {
+        const svg = ganttInstance.dom.querySelector('svg');
+        if (svg) {
+          // Calculate position to scroll to today
+          const start = ganttInstance.start;
+          const end = ganttInstance.end;
+          const now = Date.now();
+          const total = end.getTime() - start.getTime();
+          if (total > 0) {
+            const ratio = (now - start.getTime()) / total;
+            const svgWidth = svg.clientWidth || 1000;
+            const scrollX = ratio * svgWidth - svgWidth / 2;
+            svg.parentElement.scrollLeft = Math.max(0, scrollX);
+          }
+        }
+      }
+    }
+
+    // Search functionality
+    let currentSearchQuery = '';
+    let highlightMode = false;
+
+    async function performSearch() {
+      const query = document.getElementById('search-input').value.trim();
+
+      if (!query) {
+        // If no query, show all data with current filters
+        applyFilters();
+        return;
+      }
+
+      currentSearchQuery = query;
+
+      try {
+        const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const result = await response.json();
+
+        if (result.success) {
+          // Convert tasks to gantt format for display
+          const ganttData = result.data.map((task: any) => ({
+            id: task.id,
+            text: task.title,
+            start: new Date(task.deadline),
+            end: new Date(task.deadline),
+            percent: task.progress / 100,
+            status: task.status,
+            department: task.assignee,
+            progress: task.progress
+          }));
+
+          renderGantt(ganttData);
+          updateStats(ganttData);
+        }
+      } catch (error) {
+        console.error('Search failed:', error);
+      }
+    }
+
+    async function performSearchHighlight() {
+      const query = document.getElementById('search-input').value.trim();
+
+      if (!query) {
+        alert('请先输入搜索关键词');
+        return;
+      }
+
+      try {
+        const response = await fetch(`/api/search/highlight?q=${encodeURIComponent(query)}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const result = await response.json();
+
+        if (result.success && result.data.length > 0) {
+          // Highlight matched tasks
+          const matchedIds = result.data.map((item: any) => item.task.id);
+          const matchedHighlights = result.data.reduce((acc: any, item: any) => {
+            acc[item.task.id] = item.highlights;
+            return acc;
+          }, {});
+
+          // Filter to show only matched tasks and mark highlights
+          const filtered = allData.filter((task: any) => matchedIds.includes(task.id));
+
+          if (filtered.length > 0) {
+            // Highlight matching text in gantt chart
+            highlightMode = true;
+            renderGantt(filtered);
+
+            // Update stats
+            updateStats(filtered);
+
+            // Show highlight info
+            console.log(`找到 ${result.data.length} 个匹配结果:`, matchedHighlights);
+          }
+        } else {
+          renderGantt([]);
+          updateStats([]);
+        }
+      } catch (error) {
+        console.error('Highlight search failed:', error);
+      }
+    }
+
+    // Search event listeners
+    document.getElementById('btn-search').addEventListener('click', performSearch);
+
+    document.getElementById('search-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        performSearch();
+      }
+    });
+
+    document.getElementById('btn-highlight').addEventListener('click', performSearchHighlight);
+
+    document.getElementById('btn-clear-filters').addEventListener('click', () => {
+      document.getElementById('search-input').value = '';
+      currentSearchQuery = '';
+      highlightMode = false;
+      clearFilters();
+    });
+
+    document.getElementById('btn-refresh').addEventListener('click', () => {
+      document.getElementById('search-input').value = '';
+      currentSearchQuery = '';
+      highlightMode = false;
+      initChart();
+    });
+
+    // Language switcher
+    let currentLanguage = 'zh';
+    let batchMode = false;
+    let selectedTasks = new Set();
+
+    async function switchLanguage(lang) {
+      currentLanguage = lang;
+      try {
+        // Save locale preference to server
+        await fetch('/locales/current', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ locale: lang })
+        });
+
+        // Load translations
+        const response = await fetch(`/locales/${lang}.json`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const translations = await response.json();
+        applyTranslations(translations);
+        document.getElementById('btn-language').textContent = lang === 'zh' ? 'EN' : '中';
+      } catch (error) {
+        console.error('Failed to switch language:', error);
+      }
+    }
+
+    function applyTranslations(translations) {
+      // Apply translations to static text elements
+      const headerTitle = document.querySelector('.header h1');
+      if (headerTitle && translations.gantt?.title) {
+        headerTitle.textContent = translations.gantt.title;
+      }
+      const headerSubtitle = document.querySelector('.header p');
+      if (headerSubtitle && translations.gantt?.subtitle) {
+        headerSubtitle.textContent = translations.gantt.subtitle;
+      }
+
+      // Update filter labels
+      const filterLabels = document.querySelectorAll('.filter-group label');
+      filterLabels.forEach(label => {
+        const text = label.textContent;
+        if (text.includes('科室')) label.textContent = translations.gantt?.department || '科室';
+        if (text.includes('状态')) label.textContent = translations.gantt?.status || '状态';
+        if (text.includes('类别')) label.textContent = translations.gantt?.category || '类别';
+      });
+
+      // Update status options
+      const statusSelect = document.getElementById('filter-status');
+      if (statusSelect) {
+        const options = statusSelect.options;
+        options[0].textContent = translations.gantt?.allStatus || '全部状态';
+        options[1].textContent = translations.status?.pending || '待处理';
+        options[2].textContent = translations.status?.in_progress || '进行中';
+        options[3].textContent = translations.status?.completed || '已完成';
+        options[4].textContent = translations.status?.overdue || '已逾期';
+      }
+
+      // Update stats bar labels
+      const statsLabels = document.querySelectorAll('.stat-label');
+      statsLabels.forEach(label => {
+        const text = label.textContent;
+        if (text.includes('待处理')) label.textContent = translations.stats?.pending || '待处理';
+        if (text.includes('进行中')) label.textContent = translations.stats?.inProgress || '进行中';
+        if (text.includes('已完成')) label.textContent = translations.stats?.completed || '已完成';
+        if (text.includes('已逾期')) label.textContent = translations.stats?.overdue || '已逾期';
+      });
+
+      // Update search placeholder
+      const searchInput = document.getElementById('search-input');
+      if (searchInput && translations.gantt?.searchPlaceholder) {
+        searchInput.placeholder = translations.gantt.searchPlaceholder;
+      }
+    }
+
+    document.getElementById('btn-language').addEventListener('click', () => {
+      switchLanguage(currentLanguage === 'zh' ? 'en' : 'zh');
+    });
+
+    // Batch mode button
+    document.getElementById('btn-batch-mode').addEventListener('click', () => {
+      if (batchMode) {
+        exitBatchMode();
+      } else {
+        enterBatchMode();
+      }
+    });
+
+    // Batch cancel button
+    document.getElementById('btn-cancel-batch').addEventListener('click', exitBatchMode);
+
+    // Batch update status
+    document.getElementById('btn-batch-update-status').addEventListener('click', async () => {
+      const taskIds = Array.from(selectedTasks);
+      if (taskIds.length === 0) {
+        alert('请先选择要更新的任务');
+        return;
+      }
+
+      const status = prompt('请输入新状态（pending/in_progress/completed/overdue）：');
+      if (!status) return;
+
+      try {
+        const response = await fetch('/api/batch/update-status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ taskIds, status })
+        });
+
+        if (response.ok) {
+          alert(`成功更新 ${taskIds.length} 个任务的状态`);
+          exitBatchMode();
+          initChart();
+        } else {
+          alert('批量更新失败');
+        }
+      } catch (error) {
+        console.error('Batch update failed:', error);
+        alert('批量更新失败');
+      }
+    });
+
+    // Batch assign
+    document.getElementById('btn-batch-assign').addEventListener('click', async () => {
+      const taskIds = Array.from(selectedTasks);
+      if (taskIds.length === 0) {
+        alert('请先选择要指派的任务');
+        return;
+      }
+
+      const assignee = prompt('请输入负责人：');
+      if (!assignee) return;
+
+      try {
+        const response = await fetch('/api/batch/assign', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ taskIds, assignee })
+        });
+
+        if (response.ok) {
+          alert(`成功指派 ${taskIds.length} 个任务`);
+          exitBatchMode();
+          initChart();
+        } else {
+          alert('批量指派失败');
+        }
+      } catch (error) {
+        console.error('Batch assign failed:', error);
+        alert('批量指派失败');
+      }
+    });
+
+    // Batch update deadline
+    document.getElementById('btn-batch-update-deadline').addEventListener('click', async () => {
+      const taskIds = Array.from(selectedTasks);
+      if (taskIds.length === 0) {
+        alert('请先选择要更新截止日期的任务');
+        return;
+      }
+
+      const deadline = prompt('请输入新截止日期（格式：YYYY-MM-DD）：');
+      if (!deadline) return;
+
+      try {
+        const response = await fetch('/api/batch/update-deadline', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ taskIds, deadline })
+        });
+
+        if (response.ok) {
+          alert(`成功更新 ${taskIds.length} 个任务的截止日期`);
+          exitBatchMode();
+          initChart();
+        } else {
+          alert('批量更新截止日期失败');
+        }
+      } catch (error) {
+        console.error('Batch update deadline failed:', error);
+        alert('批量更新截止日期失败');
+      }
+    });
+
+    // Batch delete
+    document.getElementById('btn-batch-delete').addEventListener('click', async () => {
+      const taskIds = Array.from(selectedTasks);
+      if (taskIds.length === 0) {
+        alert('请先选择要删除的任务');
+        return;
+      }
+
+      if (!confirm(`确定要删除选中的 ${taskIds.length} 个任务吗？此操作不可恢复。`)) {
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/batch/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ taskIds })
+        });
+
+        if (response.ok) {
+          alert(`成功删除 ${taskIds.length} 个任务`);
+          exitBatchMode();
+          initChart();
+        } else {
+          alert('批量删除失败');
+        }
+      } catch (error) {
+        console.error('Batch delete failed:', error);
+        alert('批量删除失败');
+      }
+    });
+
+  </script>
+</body>
+</html>

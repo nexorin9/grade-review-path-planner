@@ -1,0 +1,115 @@
+{
+  "common": {
+    "appName": "Grade Review Path Planner",
+    "submit": "Submit",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "search": "Search",
+    "filter": "Filter",
+    "clear": "Clear",
+    "refresh": "Refresh",
+    "loading": "Loading...",
+    "noData": "No data",
+    "success": "Operation successful",
+    "error": "Operation failed",
+    "confirm": "Confirm",
+    "close": "Close",
+    "export": "Export",
+    "import": "Import"
+  },
+  "nav": {
+    "gantt": "Gantt Chart",
+    "dashboard": "Dashboard",
+    "articles": "Articles",
+    "departments": "Departments",
+    "reports": "Reports",
+    "settings": "Settings"
+  },
+  "gantt": {
+    "title": "Grade Review Task Gantt Chart",
+    "subtitle": "Department task progress and timeline visualization",
+    "task": "Task",
+    "department": "Department",
+    "category": "Category",
+    "deadline": "Deadline",
+    "startDate": "Start Date",
+    "status": "Status",
+    "progress": "Progress",
+    "allDepartments": "All Departments",
+    "allStatus": "All Status",
+    "allCategories": "All Categories",
+    "viewDay": "Day",
+    "viewWeek": "Week",
+    "viewMonth": "Month",
+    "zoomIn": "Zoom In",
+    "zoomOut": "Zoom Out",
+    "scrollToToday": "Today",
+    "clearFilters": "Clear Filters",
+    "searchPlaceholder": "Enter task name, article code or assignee..."
+  },
+  "status": {
+    "pending": "Pending",
+    "in_progress": "In Progress",
+    "completed": "Completed",
+    "overdue": "Overdue"
+  },
+  "task": {
+    "id": "Task ID",
+    "title": "Task Name",
+    "type": "Task Type",
+    "assignee": "Assignee",
+    "updateProgress": "Update Progress",
+    "quickStatus": "Quick Status Update"
+  },
+  "taskTypes": {
+    "doc": "Document Preparation",
+    "demo": "Live Demo",
+    "system": "System Integration"
+  },
+  "stats": {
+    "pending": "Pending",
+    "inProgress": "In Progress",
+    "completed": "Completed",
+    "overdue": "Overdue"
+  },
+  "modal": {
+    "taskDetail": "Task Detail",
+    "updateProgress": "Update Progress",
+    "close": "Close"
+  },
+  "messages": {
+    "loadSuccess": "Data loaded successfully",
+    "loadFailed": "Failed to load data, please check if server is running",
+    "updateSuccess": "Update successful",
+    "updateFailed": "Update failed",
+    "searchNoResults": "No tasks matching filter criteria",
+    "noTasks": "No task data"
+  },
+  "dashboard": {
+    "overallProgress": "Overall Progress",
+    "departmentProgress": "Department Progress",
+    "overdueAlert": "Overdue Alert",
+    "recentUpdates": "Recent Updates",
+    "deadlineCountdown": "Deadline Countdown"
+  },
+  "reports": {
+    "overall": "Overall Progress Report",
+    "department": "Department Report",
+    "article": "Article Report",
+    "exportJSON": "Export JSON",
+    "exportCSV": "Export CSV",
+    "exportMarkdown": "Export Markdown",
+    "summaryForLeader": "Manager Summary"
+  },
+  "cli": {
+    "status": "View Overall Progress",
+    "progress": "Department Progress",
+    "overdue": "View Overdue Tasks",
+    "export": "Export Report",
+    "import": "Import Data",
+    "alert": "Generate Alert Report"
+  }
+}

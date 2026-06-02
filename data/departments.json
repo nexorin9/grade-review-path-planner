@@ -1,0 +1,107 @@
+[
+  {
+    "id": "info-dept",
+    "name": "信息科",
+    "contact": "info@hospital.org",
+    "role": "admin",
+    "description": "负责医院信息系统规划、建设与运维"
+  },
+  {
+    "id": "medical-dept",
+    "name": "医务科",
+    "contact": "medical@hospital.org",
+    "role": "department_head",
+    "description": "负责医疗质量管理与临床科室协调"
+  },
+  {
+    "id": "nursing-dept",
+    "name": "护理部",
+    "contact": "nursing@hospital.org",
+    "role": "department_head",
+    "description": "负责护理质量管理与护理人员培训"
+  },
+  {
+    "id": "clinical-1",
+    "name": "内科",
+    "contact": "internal@hospital.org",
+    "role": "readonly",
+    "description": "内科系统"
+  },
+  {
+    "id": "clinical-2",
+    "name": "外科",
+    "contact": "surgery@hospital.org",
+    "role": "readonly",
+    "description": "外科系统"
+  },
+  {
+    "id": "clinical-3",
+    "name": "妇产科",
+    "contact": "obgyn@hospital.org",
+    "role": "readonly",
+    "description": "妇产科系统"
+  },
+  {
+    "id": "clinical-4",
+    "name": "儿科",
+    "contact": "pediatric@hospital.org",
+    "role": "readonly",
+    "description": "儿科系统"
+  },
+  {
+    "id": "clinical-5",
+    "name": "急诊科",
+    "contact": "emergency@hospital.org",
+    "role": "readonly",
+    "description": "急诊科系统"
+  },
+  {
+    "id": "clinical-6",
+    "name": "ICU",
+    "contact": "icu@hospital.org",
+    "role": "readonly",
+    "description": "重症医学科"
+  },
+  {
+    "id": "medical-record",
+    "name": "病案室",
+    "contact": "mr@hospital.org",
+    "role": "department_head",
+    "description": "负责病历管理与病案质量控制"
+  },
+  {
+    "id": "quality-dept",
+    "name": "质控办",
+    "contact": "quality@hospital.org",
+    "role": "department_head",
+    "description": "负责医疗质量控制与评审协调"
+  },
+  {
+    "id": "pharmacy",
+    "name": "药剂科",
+    "contact": "pharmacy@hospital.org",
+    "role": "readonly",
+    "description": "负责药品管理"
+  },
+  {
+    "id": "lab",
+    "name": "检验科",
+    "contact": "lab@hospital.org",
+    "role": "readonly",
+    "description": "负责医学检验"
+  },
+  {
+    "id": "imaging",
+    "name": "影像科",
+    "contact": "imaging@hospital.org",
+    "role": "readonly",
+    "description": "负责医学影像检查"
+  },
+  {
+    "id": "hr",
+    "name": "人事科",
+    "contact": "hr@hospital.org",
+    "role": "readonly",
+    "description": "负责人力资源管理"
+  }
+]

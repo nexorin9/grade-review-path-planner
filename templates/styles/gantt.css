@@ -1,0 +1,920 @@
+/* ==========================================================================
+   等级评审甘特图样式
+   符合中式 B 端风格（蓝灰主色、清晰层级）
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   CSS 变量定义
+   -------------------------------------------------------------------------- */
+:root {
+  /* 主色板 - 蓝色系 */
+  --color-primary: #1a73e8;
+  --color-primary-dark: #0d47a1;
+  --color-primary-light: #e3f2fd;
+  --color-primary-hover: #1557b0;
+
+  /* 主色板 - 灰色系 */
+  --color-gray-900: #202124;
+  --color-gray-700: #5f6368;
+  --color-gray-500: #9e9e9e;
+  --color-gray-300: #e0e4e8;
+  --color-gray-100: #f5f7fa;
+  --color-gray-50: #fafafa;
+
+  /* 状态颜色 */
+  --color-pending: #9e9e9e;
+  --color-pending-bg: #f5f5f5;
+  --color-in-progress: #1a73e8;
+  --color-in-progress-bg: #e3f2fd;
+  --color-completed: #34a853;
+  --color-completed-bg: #e8f5e9;
+  --color-overdue: #ea4335;
+  --color-overdue-bg: #ffebee;
+
+  /* 甘特图颜色 */
+  --gantt-bg: #ffffff;
+  --gantt-line: #e0e4e8;
+  --gantt-header-bg: #f8f9fa;
+  --gantt-today-line: #ea4335;
+  --gantt-weekend-bg: #fafafa;
+  --gantt-group-bg: #e8f0fe;
+  --gantt-task-border: rgba(0, 0, 0, 0.1);
+
+  /* 文字颜色 */
+  --text-primary: #202124;
+  --text-secondary: #5f6368;
+  --text-light: #9e9e9e;
+
+  /* 间距 */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 15px;
+  --spacing-lg: 20px;
+  --spacing-xl: 30px;
+
+  /* 圆角 */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* 阴影 */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.15);
+  --shadow-lg: 0 4px 20px rgba(0, 0, 0, 0.2);
+
+  /* 过渡 */
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.2s ease;
+  --transition-slow: 0.3s ease;
+
+  /* 字体 */
+  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 18px;
+  --font-size-2xl: 22px;
+
+  /* 甘特图尺寸 */
+  --gantt-row-height: 40px;
+  --gantt-bar-height: 20px;
+  --gantt-header-height: 50px;
+}
+
+/* --------------------------------------------------------------------------
+   深色模式样式变量
+   -------------------------------------------------------------------------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* 深色模式 - 主色板 */
+    --color-primary: #8ab4f8;
+    --color-primary-dark: #669df6;
+    --color-primary-light: #1e3a5f;
+    --color-primary-hover: #aecbfa;
+
+    /* 深色模式 - 灰色系 */
+    --color-gray-900: #e8eaed;
+    --color-gray-700: #bdc1c6;
+    --color-gray-500: #80868b;
+    --color-gray-300: #3c4043;
+    --color-gray-100: #292a2d;
+    --color-gray-50: #202124;
+
+    /* 深色模式 - 甘特图 */
+    --gantt-bg: #292a2d;
+    --gantt-line: #3c4043;
+    --gantt-header-bg: #202124;
+    --gantt-group-bg: #1e3a5f;
+    --gantt-today-line: #ea4335;
+    --gantt-weekend-bg: #333537;
+
+    /* 深色模式 - 文字 */
+    --text-primary: #e8eaed;
+    --text-secondary: #bdc1c6;
+    --text-light: #80868b;
+
+    /* 深色模式 - 状态 */
+    --color-pending: #9e9e9e;
+    --color-pending-bg: #292a2d;
+    --color-in-progress: #8ab4f8;
+    --color-in-progress-bg: #1e3a5f;
+    --color-completed: #81c995;
+    --color-completed-bg: #1b3d1f;
+    --color-overdue: #f28b82;
+    --color-overdue-bg: #5c2622;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   工具类
+   -------------------------------------------------------------------------- */
+.text-primary { color: var(--text-primary); }
+.text-secondary { color: var(--text-secondary); }
+.text-light { color: var(--text-light); }
+
+/* --------------------------------------------------------------------------
+   甘特图容器
+   -------------------------------------------------------------------------- */
+.gantt-container {
+  background: var(--gantt-bg);
+  margin: var(--spacing-lg) var(--spacing-xl);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: var(--spacing-lg);
+  min-height: 500px;
+  overflow: hidden;
+}
+
+.gantt-container * {
+  box-sizing: border-box;
+}
+
+/* --------------------------------------------------------------------------
+   甘特图主体
+   -------------------------------------------------------------------------- */
+#gantt-chart {
+  width: 100%;
+  overflow-x: auto;
+  position: relative;
+  background: var(--gantt-bg);
+  border-radius: var(--radius-sm);
+}
+
+/* SVG 甘特图样式 */
+#gantt-chart svg {
+  display: block;
+  font-family: var(--font-family);
+}
+
+/* 甘特图行 */
+.gantt-row {
+  fill: var(--gantt-bg);
+}
+
+.gantt-row-alt {
+  fill: var(--gantt-weekend-bg);
+}
+
+/* 甘特图网格线 */
+.gantt-grid-line {
+  stroke: var(--gantt-line);
+  stroke-width: 1;
+}
+
+/* 甘特图表头 */
+.gantt-header {
+  fill: var(--gantt-header-bg);
+}
+
+.gantt-header-text {
+  fill: var(--text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+}
+
+/* 今日标记线 */
+.gantt-today-line {
+  stroke: var(--gantt-today-line);
+  stroke-width: 2;
+  stroke-dasharray: 5, 3;
+}
+
+/* 周末高亮 */
+.gantt-weekend {
+  fill: var(--gantt-weekend-bg);
+  fill-opacity: 0.5;
+}
+
+/* --------------------------------------------------------------------------
+   任务条样式
+   -------------------------------------------------------------------------- */
+
+/* 任务条基础样式 */
+.gantt-task-bar {
+  cursor: pointer;
+  transition: filter var(--transition-fast);
+  rx: 4;
+  ry: 4;
+}
+
+.gantt-task-bar:hover {
+  filter: brightness(1.1);
+}
+
+/* 待处理状态 - 灰色 */
+.gantt-task-bar.status-pending {
+  fill: var(--color-pending);
+}
+
+.gantt-task-bar.status-pending .gantt-task-progress {
+  fill: rgba(0, 0, 0, 0.15);
+}
+
+/* 进行中状态 - 蓝色 */
+.gantt-task-bar.status-in_progress {
+  fill: var(--color-in-progress);
+}
+
+.gantt-task-bar.status-in_progress .gantt-task-progress {
+  fill: rgba(255, 255, 255, 0.3);
+}
+
+/* 已完成状态 - 绿色 */
+.gantt-task-bar.status-completed {
+  fill: var(--color-completed);
+}
+
+.gantt-task-bar.status-completed .gantt-task-progress {
+  fill: rgba(255, 255, 255, 0.3);
+}
+
+/* 已逾期状态 - 红色 */
+.gantt-task-bar.status-overdue {
+  fill: var(--color-overdue);
+}
+
+.gantt-task-bar.status-overdue .gantt-task-progress {
+  fill: rgba(255, 255, 255, 0.3);
+}
+
+/* 任务进度条 */
+.gantt-task-progress {
+  opacity: 0.6;
+}
+
+/* 任务条文字 */
+.gantt-task-text {
+  fill: white;
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   科室颜色标签
+   -------------------------------------------------------------------------- */
+
+/* 科室颜色映射表 */
+.dept-info { fill: var(--text-secondary); font-size: var(--font-size-xs); }
+.dept-label { fill: var(--text-primary); font-size: var(--font-size-xs); font-weight: 500; }
+
+/* 信息科 - 蓝色 */
+.dept-info科 { fill: #1a73e8; }
+.dept-label-信息科 { fill: #1a73e8; font-weight: 600; }
+
+/* 医务科 - 绿色 */
+.dept-医务科 { fill: #34a853; }
+.dept-label-医务科 { fill: #34a853; font-weight: 600; }
+
+/* 护理部 - 紫色 */
+.dept-护理部 { fill: #9334e6; }
+.dept-label-护理部 { fill: #9334e6; font-weight: 600; }
+
+/* 临床科室 - 橙色 */
+.dept-临床科室 { fill: #fa7b17; }
+.dept-label-临床科室 { fill: #fa7b17; font-weight: 600; }
+
+/* 检验科 - 青色 */
+.dept-检验科 { fill: #12b5cb; }
+.dept-label-检验科 { fill: #12b5cb; font-weight: 600; }
+
+/* 影像科 - 粉色 */
+.dept-影像科 { fill: #e91e63; }
+.dept-label-影像科 { fill: #e91e63; font-weight: 600; }
+
+/* 药剂科 - 棕色 */
+.dept-药剂科 { fill: #795548; }
+.dept-label-药剂科 { fill: #795548; font-weight: 600; }
+
+/* 行政科 - 深灰色 */
+.dept-行政科 { fill: #607d8b; }
+.dept-label-行政科 { fill: #607d8b; font-weight: 600; }
+
+/* 默认科室 - 浅灰 */
+.dept-default { fill: var(--color-gray-500); }
+.dept-label-default { fill: var(--color-gray-500); font-weight: 600; }
+
+/* --------------------------------------------------------------------------
+   悬停 Tooltip 样式
+   -------------------------------------------------------------------------- */
+.gantt-tooltip {
+  position: absolute;
+  background: var(--color-gray-900);
+  color: white;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  pointer-events: none;
+  z-index: 1000;
+  box-shadow: var(--shadow-lg);
+  max-width: 300px;
+  opacity: 0;
+  transition: opacity var(--transition-fast);
+}
+
+.gantt-tooltip.visible {
+  opacity: 1;
+}
+
+.gantt-tooltip-title {
+  font-weight: 600;
+  margin-bottom: var(--spacing-xs);
+  color: white;
+}
+
+.gantt-tooltip-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  margin: 2px 0;
+}
+
+.gantt-tooltip-label {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.gantt-tooltip-value {
+  color: white;
+  font-weight: 500;
+}
+
+/* Tooltip 状态颜色 */
+.gantt-tooltip-status-pending .gantt-tooltip-value { color: var(--color-pending); }
+.gantt-tooltip-status-in_progress .gantt-tooltip-value { color: var(--color-in-progress); }
+.gantt-tooltip-status-completed .gantt-tooltip-value { color: var(--color-completed); }
+.gantt-tooltip-status-overdue .gantt-tooltip-value { color: var(--color-overdue); }
+
+/* --------------------------------------------------------------------------
+   响应式布局
+   -------------------------------------------------------------------------- */
+
+/* 桌面 */
+@media (min-width: 1200px) {
+  .gantt-container {
+    margin: var(--spacing-lg) var(--spacing-xl);
+    padding: var(--spacing-xl);
+  }
+
+  .gantt-container .header h1 {
+    font-size: var(--font-size-2xl);
+  }
+}
+
+/* 平板 */
+@media (min-width: 768px) and (max-width: 1199px) {
+  .gantt-container {
+    margin: var(--spacing-md);
+    padding: var(--spacing-md);
+  }
+
+  .toolbar {
+    padding: var(--spacing-sm) var(--spacing-md);
+  }
+
+  .stats-bar {
+    padding: var(--spacing-sm) var(--spacing-md);
+    gap: var(--spacing-md);
+  }
+}
+
+/* 手机 */
+@media (max-width: 767px) {
+  .gantt-container {
+    margin: var(--spacing-sm);
+    padding: var(--spacing-sm);
+    min-height: 400px;
+    border-radius: var(--radius-sm);
+  }
+
+  .header {
+    padding: var(--spacing-md);
+  }
+
+  .header h1 {
+    font-size: var(--font-size-lg);
+  }
+
+  .header p {
+    font-size: var(--font-size-xs);
+  }
+
+  .toolbar {
+    padding: var(--spacing-sm);
+    gap: var(--spacing-sm);
+  }
+
+  .filter-group {
+    width: 100%;
+  }
+
+  .filter-group select {
+    width: 100%;
+    min-width: unset;
+  }
+
+  .stats-bar {
+    display: none;
+  }
+
+  .stat-item {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .btn {
+    padding: var(--spacing-sm) var(--spacing-md);
+    font-size: var(--font-size-xs);
+  }
+
+  .modal {
+    width: 95%;
+    max-width: unset;
+    margin: var(--spacing-sm);
+  }
+
+  .modal-header {
+    padding: var(--spacing-md);
+  }
+
+  .modal-body {
+    padding: var(--spacing-md);
+  }
+
+  .detail-row {
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+
+  .detail-label {
+    width: auto;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   甘特图特定元素
+   -------------------------------------------------------------------------- */
+
+/* 组标题行 */
+.gantt-group-row {
+  fill: var(--gantt-group-bg);
+}
+
+.gantt-group-title {
+  fill: var(--color-primary);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+/* 里程碑 */
+.gantt-milestone {
+  fill: #faad14;
+}
+
+/* 依赖箭头 */
+.gantt-link {
+  stroke: #ffa011;
+  stroke-width: 2;
+  fill: none;
+}
+
+/* 加载状态 */
+.loading {
+  text-align: center;
+  padding: 60px;
+  color: var(--text-light);
+}
+
+.loading::after {
+  content: '加载中...';
+}
+
+/* 无数据状态 */
+.no-data {
+  text-align: center;
+  padding: 80px 40px;
+  color: var(--text-light);
+}
+
+.no-data-icon {
+  font-size: 48px;
+  margin-bottom: 15px;
+}
+
+/* 错误状态 */
+.error-message {
+  text-align: center;
+  padding: 60px;
+  color: var(--color-overdue);
+}
+
+/* --------------------------------------------------------------------------
+   状态徽章
+   -------------------------------------------------------------------------- */
+.status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+}
+
+.status-badge.pending {
+  background: var(--color-pending-bg);
+  color: #616161;
+}
+
+.status-badge.in_progress {
+  background: var(--color-in-progress-bg);
+  color: #1565c0;
+}
+
+.status-badge.completed {
+  background: var(--color-completed-bg);
+  color: #2e7d32;
+}
+
+.status-badge.overdue {
+  background: var(--color-overdue-bg);
+  color: #c62828;
+}
+
+@media (prefers-color-scheme: dark) {
+  .status-badge.pending {
+    background: var(--color-pending-bg);
+    color: var(--color-pending);
+  }
+
+  .status-badge.in_progress {
+    background: var(--color-in-progress-bg);
+    color: var(--color-in-progress);
+  }
+
+  .status-badge.completed {
+    background: var(--color-completed-bg);
+    color: var(--color-completed);
+  }
+
+  .status-badge.overdue {
+    background: var(--color-overdue-bg);
+    color: var(--color-overdue);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   进度条
+   -------------------------------------------------------------------------- */
+.progress-bar-container {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.progress-bar {
+  flex: 1;
+  height: 8px;
+  background: var(--color-gray-300);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: var(--radius-sm);
+  transition: width var(--transition-slow);
+}
+
+.progress-value {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  min-width: 40px;
+}
+
+/* --------------------------------------------------------------------------
+   弹窗
+   -------------------------------------------------------------------------- */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-overlay.active {
+  display: flex;
+}
+
+.modal {
+  background: var(--gantt-bg);
+  border-radius: var(--radius-md);
+  width: 500px;
+  max-width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+}
+
+.modal-header {
+  padding: var(--spacing-lg);
+  border-bottom: 1px solid var(--gantt-line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header h3 {
+  font-size: var(--font-size-xl);
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 20px;
+  color: var(--text-secondary);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition-fast);
+}
+
+.modal-close:hover {
+  background: var(--color-gray-100);
+}
+
+.modal-body {
+  padding: var(--spacing-lg);
+}
+
+.detail-row {
+  display: flex;
+  padding: var(--spacing-sm) 0;
+  border-bottom: 1px solid var(--gantt-line);
+}
+
+.detail-row:last-child {
+  border-bottom: none;
+}
+
+.detail-label {
+  width: 100px;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  flex-shrink: 0;
+}
+
+.detail-value {
+  flex: 1;
+  font-size: var(--font-size-md);
+  color: var(--text-primary);
+}
+
+.modal-footer {
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-top: 1px solid var(--gantt-line);
+  display: flex;
+  gap: var(--spacing-sm);
+  justify-content: flex-end;
+}
+
+.quick-status-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--gantt-line);
+  background: var(--gantt-bg);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.quick-status-btn:hover {
+  background: var(--color-gray-100);
+}
+
+.quick-status-btn.active {
+  background: var(--color-primary);
+  color: white;
+  border-color: var(--color-primary);
+}
+
+/* --------------------------------------------------------------------------
+   工具栏
+   -------------------------------------------------------------------------- */
+.toolbar {
+  background: var(--gantt-bg);
+  padding: var(--spacing-md) var(--spacing-xl);
+  border-bottom: 1px solid var(--gantt-line);
+  display: flex;
+  gap: var(--spacing-md);
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.filter-group label {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.filter-group select {
+  padding: 6px 12px;
+  border: 1px solid var(--gantt-line);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  background: var(--gantt-bg);
+  cursor: pointer;
+  min-width: 120px;
+  transition: border-color var(--transition-fast);
+}
+
+.filter-group select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+.btn {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: all var(--transition-normal);
+}
+
+.btn-primary {
+  background: var(--color-primary);
+  color: white;
+}
+
+.btn-primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.btn-secondary {
+  background: var(--color-gray-100);
+  color: var(--text-secondary);
+  border: 1px solid var(--gantt-line);
+}
+
+.btn-secondary:hover {
+  background: var(--color-gray-300);
+}
+
+/* --------------------------------------------------------------------------
+   统计栏
+   -------------------------------------------------------------------------- */
+.stats-bar {
+  background: var(--gantt-bg);
+  padding: var(--spacing-md) var(--spacing-xl);
+  display: flex;
+  gap: var(--spacing-xl);
+  border-bottom: 1px solid var(--gantt-line);
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.stat-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.stat-dot.pending { background: var(--color-pending); }
+.stat-dot.in_progress { background: var(--color-in-progress); }
+.stat-dot.completed { background: var(--color-completed); }
+.stat-dot.overdue { background: var(--color-overdue); }
+
+.stat-label {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.stat-value {
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* --------------------------------------------------------------------------
+   头部
+   -------------------------------------------------------------------------- */
+.header {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  color: white;
+  padding: var(--spacing-xl);
+  box-shadow: var(--shadow-md);
+}
+
+.header h1 {
+  font-size: var(--font-size-2xl);
+  font-weight: 500;
+  margin-bottom: var(--spacing-sm);
+}
+
+.header p {
+  font-size: var(--font-size-sm);
+  opacity: 0.9;
+}
+
+/* --------------------------------------------------------------------------
+   视图模式按钮组
+   -------------------------------------------------------------------------- */
+.view-mode-group {
+  display: flex;
+  gap: 2px;
+  background: var(--color-gray-300);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+}
+
+.view-mode-group .btn {
+  padding: 6px 12px;
+  min-width: 40px;
+}
+
+/* --------------------------------------------------------------------------
+   今日标记线（CSS备用样式）
+   -------------------------------------------------------------------------- */
+.gantt-today-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--gantt-today-line);
+  pointer-events: none;
+  z-index: 100;
+}
+
+.gantt-today-marker::before {
+  content: '今天';
+  position: absolute;
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  color: var(--gantt-today-line);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   甘特图容器滚动条
+   -------------------------------------------------------------------------- */
+#gantt-chart::-webkit-scrollbar {
+  height: 8px;
+}
+
+#gantt-chart::-webkit-scrollbar-track {
+  background: var(--color-gray-100);
+}
+
+#gantt-chart::-webkit-scrollbar-thumb {
+  background: var(--color-gray-500);
+  border-radius: 4px;
+}
+
+#gantt-chart::-webkit-scrollbar-thumb:hover {
+  background: var(--color-gray-700);
+}

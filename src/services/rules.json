@@ -1,0 +1,105 @@
+{
+  "rules": {
+    "doc": {
+      "label": "文案准备",
+      "description": "文档类任务：整理、起草、汇编文档材料",
+      "defaultDuration": 7,
+      "subTasks": [
+        {
+          "type": "research",
+          "label": "资料收集",
+          "duration": 2,
+          "description": "收集整理相关资料和政策文件"
+        },
+        {
+          "type": "draft",
+          "label": "初稿撰写",
+          "duration": 3,
+          "description": "起草文档初稿"
+        },
+        {
+          "type": "review",
+          "label": "审核修订",
+          "duration": 2,
+          "description": "送交负责人审核并根据意见修订"
+        }
+      ]
+    },
+    "demo": {
+      "label": "现场演示协调",
+      "description": "演示类任务：协调现场演示、人员培训、应急演练",
+      "defaultDuration": 10,
+      "subTasks": [
+        {
+          "type": "schedule",
+          "label": "时间协调",
+          "duration": 2,
+          "description": "协调参与人员时间安排"
+        },
+        {
+          "type": "prepare",
+          "label": "演示准备",
+          "duration": 3,
+          "description": "准备演示所需材料和环境"
+        },
+        {
+          "type": "execute",
+          "label": "现场执行",
+          "duration": 3,
+          "description": "组织现场演示或培训"
+        },
+        {
+          "type": "record",
+          "label": "记录归档",
+          "duration": 2,
+          "description": "记录演示过程并存档"
+        }
+      ]
+    },
+    "system": {
+      "label": "信息系统演示",
+      "description": "系统类任务：HIS/EMR 等医疗信息系统功能演示",
+      "defaultDuration": 14,
+      "subTasks": [
+        {
+          "type": "inventory",
+          "label": "功能清单整理",
+          "duration": 3,
+          "description": "整理系统功能清单，对照评审标准"
+        },
+        {
+          "type": "prepare",
+          "label": "演示环境准备",
+          "duration": 4,
+          "description": "准备演示账号、数据和场景"
+        },
+        {
+          "type": "demo",
+          "label": "演示执行",
+          "duration": 4,
+          "description": "执行系统功能演示"
+        },
+        {
+          "type": "document",
+          "label": "文档整理",
+          "duration": 3,
+          "description": "整理演示截图和说明文档"
+        }
+      ]
+    }
+  },
+  "categoryDefaults": {
+    "管理类": {
+      "priority": "high",
+      "escalation": "医务科"
+    },
+    "临床类": {
+      "priority": "high",
+      "escalation": "医务科"
+    },
+    "信息系统类": {
+      "priority": "medium",
+      "escalation": "信息科"
+    }
+  }
+}
